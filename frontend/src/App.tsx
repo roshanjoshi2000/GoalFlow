@@ -1,25 +1,98 @@
-import { Target } from 'lucide-react'
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from 'react-router-dom'
+
+import AppLayout from './layouts/AppLayout'
+import DashboardPage from './dashboard/DashboardPage'
+
+function ComingSoon({ title }: { title: string }) {
+  return (
+    <section className="rounded-3xl border border-white/5 bg-[#17181e] p-8">
+
+      <h1 className="text-3xl font-bold">
+        {title}
+      </h1>
+
+      <p className="mt-3 text-zinc-400">
+        This feature is currently under development.
+      </p>
+
+    </section>
+  )
+}
 
 export default function App() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-6 text-center">
+    <BrowserRouter>
 
-      <div className="mb-6 rounded-3xl bg-violet-500/10 p-5">
-        <Target size={48} className="text-violet-400" />
-      </div>
+      <Routes>
 
-      <h1 className="text-5xl font-bold tracking-tight">
-        goalflow<span className="text-violet-400">.</span>
-      </h1>
+        <Route element={<AppLayout />}>
 
-      <p className="mt-4 text-lg text-violet-300">
-        Discipline. Accountability. Growth.
-      </p>
+          <Route index element={<DashboardPage />} />
 
-      <p className="mt-8 text-sm text-zinc-400">
-        Inspired by ISKCON's Sadhana Chart
-      </p>
+          <Route
+            path="goals"
+            element={<ComingSoon title="My Goals" />}
+          />
 
-    </main>
+          <Route
+            path="goals/new"
+            element={<ComingSoon title="Create Goal" />}
+          />
+
+          <Route
+            path="routine"
+            element={<ComingSoon title="My Routine" />}
+          />
+
+          <Route
+            path="packages"
+            element={<ComingSoon title="Goal Packages" />}
+          />
+
+          <Route
+            path="progress"
+            element={<ComingSoon title="My Progress" />}
+          />
+
+          <Route
+            path="insights"
+            element={<ComingSoon title="Personal Insights" />}
+          />
+
+          <Route
+            path="focus"
+            element={<ComingSoon title="Focus Sessions" />}
+          />
+
+          <Route
+            path="reminders"
+            element={<ComingSoon title="Reminders" />}
+          />
+
+          <Route
+            path="intelligence"
+            element={<ComingSoon title="Flow Intelligence" />}
+          />
+
+          <Route
+            path="settings"
+            element={<ComingSoon title="Settings" />}
+          />
+
+          <Route
+            path="*"
+            element={<ComingSoon title="Page Not Found" />}
+          />
+
+        </Route>
+
+      </Routes>
+
+    </BrowserRouter>
   )
 }
