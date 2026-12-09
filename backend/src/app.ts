@@ -1,0 +1,61 @@
+
+import 'dotenv/config'
+import express from 'express'
+import cors from 'cors'
+import helmet from 'helmet'
+import rateLimit from 'express-rate-limit'
+
+const app = express()
+
+// Security middleware
+app.use(helmet())
+
+// Allow requests from the GoalFlow frontend
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  })
+)
+
+// Parse incoming JSON requests
+app.use(express.json({ limit: '100kb' }))
+
+// Limit excessive API requests
+app.use(
+  '/api',
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+  })
+)
+
+// API welcome endpoint
+app.get('/', (_req, res) => {
+  res.json({
+    application: 'GoalFlow',
+    message: 'Welcome to the GoalFlow API',
+    version: '1.0.0',
+    inspiration: "ISKCON's Sadhana Chart",
+  })
+})
+
+// Server health check
+app.get('/api/health', (_req, res) => {
+  res.status(200).json({
+    status: 'healthy',
+    service: 'GoalFlow API',
+    timestamp: new Date().toISOString(),
+  })
+})
+
+// Handle unknown endpoints
+app.use((_req, res) => {
+  res.status(404).json({
+    success: false,
+    message: 'API endpoint not found',
+  })
+})
+
+export default app
