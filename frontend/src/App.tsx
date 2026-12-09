@@ -1,3 +1,8 @@
+﻿import AuthProvider from './auth/AuthProvider'
+import ProtectedRoute from './auth/ProtectedRoute'
+import LoginPage from './auth/LoginPage'
+import RegisterPage from './auth/RegisterPage'
+
 
 import {
   BrowserRouter,
@@ -27,10 +32,13 @@ function ComingSoon({ title }: { title: string }) {
 export default function App() {
   return (
     <BrowserRouter>
+<AuthProvider>
 
       <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
-        <Route element={<AppLayout />}>
+        <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
 
           <Route index element={<DashboardPage />} />
 
@@ -93,6 +101,8 @@ export default function App() {
 
       </Routes>
 
-    </BrowserRouter>
+    </AuthProvider>
+</BrowserRouter>
   )
 }
+
