@@ -5,6 +5,7 @@ import cors from 'cors'
 import helmet from 'helmet'
 import rateLimit from 'express-rate-limit'
 import authRoutes from './routes/authRoutes'
+import goalRoutes from './routes/goalRoutes'
 
 const app = express()
 
@@ -54,6 +55,9 @@ app.get('/api/health', (_req, res) => {
 // Authentication endpoints
 app.use('/api/auth', authRoutes)
 
+// Personalised goal endpoints
+app.use('/api/goals', goalRoutes)
+
 // Handle unknown endpoints
 app.use((_req, res) => {
   res.status(404).json({
@@ -63,4 +67,5 @@ app.use((_req, res) => {
 })
 
 export default app
+
 
