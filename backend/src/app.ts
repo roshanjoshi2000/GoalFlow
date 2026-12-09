@@ -7,6 +7,7 @@ import rateLimit from 'express-rate-limit'
 import authRoutes from './routes/authRoutes'
 import goalRoutes from './routes/goalRoutes'
 import packageRoutes from './routes/packageRoutes'
+import activityRoutes from './routes/activityRoutes'
 
 const app = express()
 
@@ -62,6 +63,9 @@ app.use('/api/goals', goalRoutes)
 // Standard goal package endpoints
 app.use('/api/packages', packageRoutes)
 
+// Activity tracking endpoints
+app.use('/api/activities', activityRoutes)
+
 // Handle unknown endpoints
 app.use((_req, res) => {
   res.status(404).json({
@@ -71,6 +75,7 @@ app.use((_req, res) => {
 })
 
 export default app
+
 
 
 
