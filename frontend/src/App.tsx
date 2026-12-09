@@ -1,4 +1,5 @@
-﻿import ProgressPage from './progress/ProgressPage'
+﻿import FocusPage from './sessions/FocusPage'
+import ProgressPage from './progress/ProgressPage'
 import PackagesPage from './packages/PackagesPage'
 import AuthProvider from './auth/AuthProvider'
 import ProtectedRoute from './auth/ProtectedRoute'
@@ -77,7 +78,7 @@ export default function App() {
 
           <Route
             path="focus"
-            element={<ComingSoon title="Focus Sessions" />}
+            element={<FocusPage />}
           />
 
           <Route
@@ -108,6 +109,7 @@ export default function App() {
 </BrowserRouter>
   )
 }
+
 
 
 
