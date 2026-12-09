@@ -12,6 +12,7 @@ import {
 
 import AppLayout from './layouts/AppLayout'
 import DashboardPage from './dashboard/DashboardPage'
+import GoalsPage from './goals/GoalsPage'
 
 function ComingSoon({ title }: { title: string }) {
   return (
@@ -44,12 +45,12 @@ export default function App() {
 
           <Route
             path="goals"
-            element={<ComingSoon title="My Goals" />}
+            element={<GoalsPage />}
           />
 
           <Route
             path="goals/new"
-            element={<ComingSoon title="Create Goal" />}
+            element={<GoalsPage />}
           />
 
           <Route
@@ -105,4 +106,5 @@ export default function App() {
 </BrowserRouter>
   )
 }
+
 
