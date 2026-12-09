@@ -137,7 +137,8 @@ export default function DashboardPage() {
 
   async function saveActivity(
     value: number,
-    notes: string | null
+    notes: string | null,
+    activityDate: string
   ) {
     if (!token || !selected) return
 
@@ -148,14 +149,14 @@ export default function DashboardPage() {
         await activityApi.update(
           token,
           selected.activity.id,
-          { value, notes }
+          { value, notes, activityDate }
         )
       } else {
         await activityApi.create(token, {
           goalId: selected.goal.goalId,
           value,
           notes,
-          activityDate: localDate(),
+          activityDate,
         })
       }
 
@@ -636,3 +637,4 @@ export default function DashboardPage() {
     </div>
   )
 }
+

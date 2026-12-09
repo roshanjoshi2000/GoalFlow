@@ -1,4 +1,5 @@
-﻿import PackagesPage from './packages/PackagesPage'
+﻿import ProgressPage from './progress/ProgressPage'
+import PackagesPage from './packages/PackagesPage'
 import AuthProvider from './auth/AuthProvider'
 import ProtectedRoute from './auth/ProtectedRoute'
 import LoginPage from './auth/LoginPage'
@@ -66,7 +67,7 @@ export default function App() {
 
           <Route
             path="progress"
-            element={<ComingSoon title="My Progress" />}
+            element={<ProgressPage />}
           />
 
           <Route
@@ -107,6 +108,7 @@ export default function App() {
 </BrowserRouter>
   )
 }
+
 
 
 

@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { localDate } from './dateUtils'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { X, Target, Loader2 } from 'lucide-react'
 
@@ -12,7 +13,7 @@ interface Props {
   activity?: Activity
   busy: boolean
   onClose: () => void
-  onSave: (value: number, notes: string | null) => Promise<void>
+  onSave: (value: number, notes: string | null, activityDate: string) => Promise<void>
 }
 
 export default function ActivityModal({
@@ -32,6 +33,10 @@ export default function ActivityModal({
   )
 
   const [notes, setNotes] = useState(activity?.notes ?? '')
+  const [activityDate, setActivityDate] = useState(
+    activity?.activityDate ?? localDate()
+  )
+
   const [error, setError] = useState('')
 
   const presets =
@@ -81,7 +86,7 @@ export default function ActivityModal({
     }
 
     try {
-      await onSave(completion ? 1 : amount, notes.trim() || null)
+      await onSave(completion ? 1 : amount, notes.trim() || null, activityDate)
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Unable to save activity'
@@ -127,6 +132,26 @@ export default function ActivityModal({
         </div>
 
         <form onSubmit={submit} className="space-y-5">
+        <label className="block space-y-2">
+          <span className="text-sm font-medium text-zinc-300">
+            Activity date
+          </span>
+
+          <input
+            type="date"
+            required
+            max={localDate()}
+            value={activityDate}
+            disabled={busy}
+            onChange={event => setActivityDate(event.target.value)}
+            className="w-full rounded-xl border border-white/10 bg-[#111218] px-4 py-3 text-sm text-white [color-scheme:dark]"
+          />
+
+          <span className="block text-xs text-zinc-500">
+            Record an achievement from today or a previous date.
+          </span>
+        </label>
+
           {!completion && (
             <div>
               <label htmlFor="activity-value" className="text-sm font-medium">
@@ -216,3 +241,4 @@ export default function ActivityModal({
     </div>
   )
 }
+

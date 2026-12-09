@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { localDate } from '../activities/dateUtils'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import {
@@ -85,6 +86,10 @@ export default function GoalForm({
   const [isActive, setIsActive] = useState(
     goal?.isActive ?? true
   )
+  const [startDate, setStartDate] = useState(
+    goal?.startDate || localDate()
+  )
+
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -162,6 +167,7 @@ export default function GoalForm({
             ? null
             : unit.trim() || null,
         frequency,
+        startDate,
         weight: Number(weight),
         color,
         isActive,
@@ -271,6 +277,20 @@ export default function GoalForm({
                 </select>
               </label>
             </div>
+
+            <label className="gf-field">
+              Goal start date
+              <input
+                type="date"
+                required
+                value={startDate}
+                onChange={e => setStartDate(e.target.value)}
+              />
+              <small style={{ color: '#a1a1aa' }}>
+                Choose an earlier date to record historical
+                achievements, or a future date to plan ahead.
+              </small>
+            </label>
 
             <div className="gf-field">
               How will you track this goal?
@@ -426,3 +446,4 @@ export default function GoalForm({
     </div>
   )
 }
+

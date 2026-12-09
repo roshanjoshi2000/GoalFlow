@@ -32,6 +32,7 @@ export interface Goal {
 }
 
 export interface GoalInput {
+  startDate?: string
   id?: string
   title: string
   description: string | null
@@ -67,3 +68,4 @@ export const goalColors = [
   '#EF4444',
   '#06B6D4',
 ]
+
