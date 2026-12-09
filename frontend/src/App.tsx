@@ -1,4 +1,5 @@
-﻿import AuthProvider from './auth/AuthProvider'
+﻿import PackagesPage from './packages/PackagesPage'
+import AuthProvider from './auth/AuthProvider'
 import ProtectedRoute from './auth/ProtectedRoute'
 import LoginPage from './auth/LoginPage'
 import RegisterPage from './auth/RegisterPage'
@@ -60,7 +61,7 @@ export default function App() {
 
           <Route
             path="packages"
-            element={<ComingSoon title="Goal Packages" />}
+            element={<PackagesPage />}
           />
 
           <Route
@@ -106,5 +107,6 @@ export default function App() {
 </BrowserRouter>
   )
 }
+
 
 
