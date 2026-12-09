@@ -6,6 +6,7 @@ import helmet from 'helmet'
 import rateLimit from 'express-rate-limit'
 import authRoutes from './routes/authRoutes'
 import goalRoutes from './routes/goalRoutes'
+import packageRoutes from './routes/packageRoutes'
 
 const app = express()
 
@@ -58,6 +59,9 @@ app.use('/api/auth', authRoutes)
 // Personalised goal endpoints
 app.use('/api/goals', goalRoutes)
 
+// Standard goal package endpoints
+app.use('/api/packages', packageRoutes)
+
 // Handle unknown endpoints
 app.use((_req, res) => {
   res.status(404).json({
@@ -67,5 +71,6 @@ app.use((_req, res) => {
 })
 
 export default app
+
 
 
