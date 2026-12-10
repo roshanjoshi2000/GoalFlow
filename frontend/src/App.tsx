@@ -1,4 +1,5 @@
-﻿import RemindersPage from './reminders/RemindersPage'
+﻿import IntelligencePage from './intelligence/IntelligencePage'
+import RemindersPage from './reminders/RemindersPage'
 import FocusPage from './sessions/FocusPage'
 import ProgressPage from './progress/ProgressPage'
 import PackagesPage from './packages/PackagesPage'
@@ -89,7 +90,7 @@ export default function App() {
 
           <Route
             path="intelligence"
-            element={<ComingSoon title="Flow Intelligence" />}
+            element={<IntelligencePage />}
           />
 
           <Route
@@ -110,6 +111,7 @@ export default function App() {
 </BrowserRouter>
   )
 }
+
 
 
 
