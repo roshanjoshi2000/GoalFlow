@@ -8,6 +8,7 @@ import authRoutes from './routes/authRoutes'
 import goalRoutes from './routes/goalRoutes'
 import packageRoutes from './routes/packageRoutes'
 import activityRoutes from './routes/activityRoutes'
+import reminderRoutes from './routes/reminderRoutes'
 
 const app = express()
 
@@ -66,6 +67,9 @@ app.use('/api/packages', packageRoutes)
 // Activity tracking endpoints
 app.use('/api/activities', activityRoutes)
 
+// Reminder management endpoints
+app.use('/api/reminders', reminderRoutes)
+
 // Handle unknown endpoints
 app.use((_req, res) => {
   res.status(404).json({
@@ -75,6 +79,7 @@ app.use((_req, res) => {
 })
 
 export default app
+
 
 
 
