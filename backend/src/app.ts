@@ -30,7 +30,12 @@ app.use(
   '/api',
   rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 300,
+    limit: process.env.NODE_ENV === 'development' ? 5000 : 300,
+    skip: (req) => req.path === '/health',
+    message: {
+      success: false,
+      message: 'Too many requests. Please try again later.',
+    },
     standardHeaders: true,
     legacyHeaders: false,
   })
@@ -79,6 +84,7 @@ app.use((_req, res) => {
 })
 
 export default app
+
 
 
 
