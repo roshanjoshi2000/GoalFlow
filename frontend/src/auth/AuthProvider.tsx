@@ -1,4 +1,6 @@
-﻿import { synchroniseOfflineData } from '../offline/offlineSync'
+﻿import { offlineDb } from '../offline/offlineDb'
+import { getUserId } from '../offline/offlineRequest'
+import { synchroniseOfflineData } from '../offline/offlineSync'
 import { prepareOfflineData } from '../offline/offlineRequest'
 import { useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
@@ -61,8 +63,11 @@ export default function AuthProvider({
 
     let running = false
     let stopped = false
+    let lastPrepared = 0
 
-    const prepare = async () => {
+    const refreshInterval = 5 * 60 * 1000
+
+    const prepare = async (force = false) => {
       if (
         stopped ||
         running ||
@@ -72,14 +77,29 @@ export default function AuthProvider({
       running = true
 
       try {
-        await synchroniseOfflineData(token)
+        const pending = await offlineDb.syncQueue
+          .where('userId')
+          .equals(getUserId(token))
+          .count()
 
-        if (!stopped) {
+        if (pending > 0) {
+          await synchroniseOfflineData(token)
+        }
+
+        if (
+          !stopped &&
+          (
+            force ||
+            pending > 0 ||
+            Date.now() - lastPrepared >= refreshInterval
+          )
+        ) {
           await prepareOfflineData(token)
+          lastPrepared = Date.now()
         }
       } catch (error) {
         console.warn(
-          'GoalFlow offline synchronisation:',
+          'Sadhana offline synchronisation:',
           error
         )
       } finally {
@@ -91,9 +111,13 @@ export default function AuthProvider({
       void prepare()
     }
 
-    retry()
+    const reconnect = () => {
+      void prepare(true)
+    }
 
-    window.addEventListener('online', retry)
+    reconnect()
+
+    window.addEventListener('online', reconnect)
     window.addEventListener('focus', retry)
 
     const interval = window.setInterval(
@@ -104,9 +128,10 @@ export default function AuthProvider({
     return () => {
       stopped = true
       window.clearInterval(interval)
-      window.removeEventListener('online', retry)
+      window.removeEventListener('online', reconnect)
       window.removeEventListener('focus', retry)
     }
+
   }, [session?.token])
 
   function saveSession(user: AuthUser, token: string) {
@@ -162,5 +187,6 @@ export default function AuthProvider({
     </AuthContext.Provider>
   )
 }
+
 
 
