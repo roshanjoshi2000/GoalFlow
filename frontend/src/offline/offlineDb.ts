@@ -20,7 +20,7 @@ export interface CachedActivity {
 export interface SyncOperation {
   id: string
   userId: string
-  entity: 'goal' | 'activity' | 'package'
+  entity: 'goal' | 'activity' | 'package' | 'reminder'
   entityId: string
   method: 'POST' | 'PATCH' | 'DELETE'
   path: string
@@ -56,4 +56,5 @@ class GoalFlowDatabase extends Dexie {
 }
 
 export const offlineDb = new GoalFlowDatabase()
+
 

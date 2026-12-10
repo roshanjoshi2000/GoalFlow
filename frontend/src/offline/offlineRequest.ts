@@ -1,4 +1,5 @@
-﻿import { adoptLocalPackage } from './offlinePackages'
+﻿import { mutateLocalReminder } from './offlineReminders'
+import { adoptLocalPackage } from './offlinePackages'
 import { offlineDb } from './offlineDb'
 import { mutateLocalGoal } from './offlineGoals'
 
@@ -68,6 +69,10 @@ export async function offlineRequest<T>(
   const packageRequest =
     pathname === '/packages' ||
     pathname.startsWith('/packages/')
+
+  const reminderRequest =
+    pathname === '/reminders' ||
+    pathname.startsWith('/reminders/')
 
   async function readCache(): Promise<T> {
     if (pathname === '/activities/summary') {
@@ -152,6 +157,19 @@ export async function offlineRequest<T>(
       ) as T
     }
 
+    if (
+      (pathname === '/reminders' && method === 'POST') ||
+      (/^\/reminders\/[^/]+$/.test(pathname) &&
+        (method === 'PATCH' || method === 'DELETE'))
+    ) {
+      return await mutateLocalReminder(
+        userId,
+        pathname,
+        mutation,
+        payload
+      ) as T
+    }
+
     const adoption = pathname.match(
       /^\/packages\/([^/]+)\/adopt$/
     )
@@ -175,7 +193,7 @@ export async function offlineRequest<T>(
 
   if (
     !navigator.onLine ||
-    (pending > 0 && (goalRequest || activityRequest || packageRequest))
+    (pending > 0 && (goalRequest || activityRequest || packageRequest || reminderRequest))
   ) {
     return localOperation()
   }
@@ -221,7 +239,7 @@ export async function offlineRequest<T>(
     }
   }
 
-  if (!isRead && (goalRequest || activityRequest ||
+  if (!isRead && (goalRequest || activityRequest || reminderRequest ||
       pathname.startsWith('/packages/'))) {
     try {
       await prepareOfflineData(token)
@@ -238,9 +256,10 @@ export async function prepareOfflineData(
 ): Promise<void> {
   if (!navigator.onLine) return
 
-  const [, , library] = await Promise.all([
+  const [, , , library] = await Promise.all([
     offlineRequest(token, '/goals'),
     offlineRequest(token, '/activities'),
+    offlineRequest(token, '/reminders'),
     offlineRequest<{
       success: boolean
       packages: { id: string }[]
@@ -255,6 +274,7 @@ export async function prepareOfflineData(
 
   console.info('GoalFlow offline data prepared')
 }
+
 
 
 

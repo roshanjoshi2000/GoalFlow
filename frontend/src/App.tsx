@@ -1,4 +1,5 @@
-﻿import FocusPage from './sessions/FocusPage'
+﻿import RemindersPage from './reminders/RemindersPage'
+import FocusPage from './sessions/FocusPage'
 import ProgressPage from './progress/ProgressPage'
 import PackagesPage from './packages/PackagesPage'
 import AuthProvider from './auth/AuthProvider'
@@ -83,7 +84,7 @@ export default function App() {
 
           <Route
             path="reminders"
-            element={<ComingSoon title="Reminders" />}
+            element={<RemindersPage />}
           />
 
           <Route
@@ -109,6 +110,7 @@ export default function App() {
 </BrowserRouter>
   )
 }
+
 
 
 

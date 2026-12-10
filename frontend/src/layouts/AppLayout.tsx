@@ -1,3 +1,4 @@
+﻿import ReminderEngine from '../reminders/ReminderEngine'
 
 import { Outlet } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
@@ -24,8 +25,10 @@ export default function AppLayout() {
 
       </div>
 
+      <ReminderEngine />
       <BottomNavigation />
 
     </div>
   )
 }
+
