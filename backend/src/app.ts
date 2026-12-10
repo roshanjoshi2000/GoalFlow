@@ -12,6 +12,10 @@ import reminderRoutes from './routes/reminderRoutes'
 
 const app = express()
 
+if (process.env.TRUST_PROXY === '1') {
+  app.set('trust proxy', 1)
+}
+
 // Security middleware
 app.use(helmet())
 
@@ -84,6 +88,7 @@ app.use((_req, res) => {
 })
 
 export default app
+
 
 
 

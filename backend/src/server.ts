@@ -1,4 +1,4 @@
-import 'dotenv/config'
+﻿import 'dotenv/config'
 import app from './app'
 import pool, { testDatabaseConnection } from './config/database'
 
@@ -8,7 +8,7 @@ async function startServer() {
   try {
     await testDatabaseConnection()
 
-    app.listen(PORT, '127.0.0.1', () => {
+    app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
       console.log('========================================')
       console.log('       GoalFlow Backend Server')
       console.log('========================================')
