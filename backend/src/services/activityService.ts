@@ -132,6 +132,44 @@ export async function createActivity(
     const date =
       input.activityDate ?? today.rows[0].today
 
+    if (input.id) {
+      await client.query(
+        'SELECT pg_advisory_xact_lock(hashtext($1))',
+        [input.id]
+      )
+
+      const existing = await client.query(
+        `
+        SELECT ${activityColumns}
+        FROM activity_logs
+        WHERE id = $1
+          AND user_id = $2
+          AND deleted_at IS NULL
+        `,
+        [input.id, userId]
+      )
+
+      const activity = existing.rows[0] as Activity | undefined
+
+      if (activity) {
+        if (
+          activity.goalId === input.goalId &&
+          activity.value === input.value &&
+          (!input.activityDate ||
+            activity.activityDate === input.activityDate) &&
+          activity.notes === (input.notes ?? null)
+        ) {
+          await client.query('COMMIT')
+          return activity
+        }
+
+        throw new ActivityError(
+          'Activity ID already exists with different data',
+          409
+        )
+      }
+    }
+
     await verifyActivity(
       client,
       userId,
@@ -437,3 +475,4 @@ export async function getDisciplineSummary(
     goals,
   }
 }
+

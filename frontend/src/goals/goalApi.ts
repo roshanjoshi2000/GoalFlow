@@ -1,37 +1,6 @@
 ﻿import type { Goal, GoalInput } from './goalTypes'
 
-const API_URL =
-  import.meta.env.VITE_API_URL ||
-  'http://localhost:5000/api'
-
-async function request<T>(
-  token: string,
-  path: string,
-  options: RequestInit = {}
-): Promise<T> {
-  const response = await fetch(
-    `${API_URL}${path}`,
-    {
-      ...options,
-      cache: 'no-store',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-        ...options.headers,
-      },
-    }
-  )
-
-  const data = await response.json().catch(() => null)
-
-  if (!response.ok || !data || data.success === false) {
-    throw new Error(
-      data?.message || 'Unable to complete goal operation'
-    )
-  }
-
-  return data as T
-}
+import { offlineRequest as request } from '../offline/offlineRequest'
 
 export const goalApi = {
   async list(token: string): Promise<Goal[]> {
@@ -97,3 +66,4 @@ export const goalApi = {
     )
   },
 }
+

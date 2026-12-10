@@ -4,58 +4,34 @@
   AdoptedPackage,
 } from './packageTypes'
 
-const API_URL =
-  import.meta.env.VITE_API_URL ||
-  'http://localhost:5000/api'
-
-async function request<T>(
-  path: string,
-  token: string,
-  method = 'GET'
-): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-  })
-
-  const data = await response.json().catch(() => null)
-
-  if (!response.ok || !data || data.success === false) {
-    throw new Error(
-      data?.message || 'Unable to complete request'
-    )
-  }
-
-  return data as T
-}
+import { offlineRequest } from '../offline/offlineRequest'
 
 export const packageApi = {
   async getAll(token: string) {
-    const data = await request<{
+    const data = await offlineRequest<{
       success: boolean
       packages: GoalPackage[]
-    }>('/packages', token)
+    }>(token, '/packages')
 
     return data.packages
   },
 
   async getById(token: string, id: string) {
-    const data = await request<{
+    const data = await offlineRequest<{
       success: boolean
       package: PackageDetails
-    }>(`/packages/${id}`, token)
+    }>(token, `/packages/${id}`)
 
     return data.package
   },
 
   async adopt(token: string, id: string) {
-    const data = await request<{
+    const data = await offlineRequest<{
       success: boolean
       package: AdoptedPackage
-    }>(`/packages/${id}/adopt`, token, 'POST')
+    }>(token, `/packages/${id}/adopt`, {
+      method: 'POST',
+    })
 
     return data.package
   },

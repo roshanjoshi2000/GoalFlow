@@ -177,6 +177,41 @@ export async function createGoal(
       'code' in error &&
       error.code === '23505'
     ) {
+      if (input.id) {
+        const existing = await client.query(
+          `
+          SELECT ${goalColumns}
+          FROM goals
+          WHERE id = $1
+            AND user_id = $2
+            AND deleted_at IS NULL
+          `,
+          [input.id, userId]
+        )
+
+        const goal = existing.rows[0] as Goal | undefined
+
+        if (
+          goal &&
+          goal.title === input.title &&
+          goal.description === (input.description ?? null) &&
+          goal.category === input.category &&
+          goal.trackingType === input.trackingType &&
+          goal.target === input.target &&
+          goal.unit === (input.unit ?? null) &&
+          goal.frequency === (input.frequency ?? 'daily') &&
+          goal.weight === (input.weight ?? 1) &&
+          goal.packageId === (input.packageId ?? null) &&
+          goal.icon === (input.icon ?? null) &&
+          goal.color === (input.color ?? null) &&
+          (!input.startDate || goal.startDate === input.startDate) &&
+          goal.endDate === (input.endDate ?? null) &&
+          goal.isActive === (input.isActive ?? true)
+        ) {
+          return goal
+        }
+      }
+
       throw new GoalError(
         'A goal with this ID already exists',
         409
@@ -361,3 +396,4 @@ export async function deleteGoal(
     throw new GoalError('Goal not found', 404)
   }
 }
+
