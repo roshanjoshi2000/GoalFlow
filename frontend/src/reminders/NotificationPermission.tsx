@@ -38,7 +38,7 @@ export default function NotificationPermission() {
               ? 'Notifications are blocked. Change your browser site permissions.'
               : permission === 'unsupported'
               ? 'Desktop notifications are unavailable in this browser.'
-              : 'Receive additional alerts while GoalFlow is running.'}
+              : 'Receive additional alerts while Sadhana is running.'}
           </p>
         </div>
       </div>
@@ -60,3 +60,4 @@ export default function NotificationPermission() {
     </section>
   )
 }
+

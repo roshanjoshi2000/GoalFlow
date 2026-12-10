@@ -1,122 +1,102 @@
-﻿import SettingsPage from './settings/SettingsPage'
-import IntelligencePage from './intelligence/IntelligencePage'
-import RemindersPage from './reminders/RemindersPage'
-import FocusPage from './sessions/FocusPage'
-import ProgressPage from './progress/ProgressPage'
-import PackagesPage from './packages/PackagesPage'
-import AuthProvider from './auth/AuthProvider'
-import ProtectedRoute from './auth/ProtectedRoute'
-import LoginPage from './auth/LoginPage'
-import RegisterPage from './auth/RegisterPage'
-
+﻿import { lazy, Suspense } from 'react'
 
 import {
   BrowserRouter,
   Routes,
   Route,
+  Navigate,
 } from 'react-router-dom'
 
+import AuthProvider from './auth/AuthProvider'
+import ProtectedRoute from './auth/ProtectedRoute'
 import AppLayout from './layouts/AppLayout'
-import DashboardPage from './dashboard/DashboardPage'
-import GoalsPage from './goals/GoalsPage'
 
-function ComingSoon({ title }: { title: string }) {
+const LoginPage = lazy(() => import('./auth/LoginPage'))
+const RegisterPage = lazy(() => import('./auth/RegisterPage'))
+const DashboardPage = lazy(() => import('./dashboard/DashboardPage'))
+const GoalsPage = lazy(() => import('./goals/GoalsPage'))
+const PackagesPage = lazy(() => import('./packages/PackagesPage'))
+const ProgressPage = lazy(() => import('./progress/ProgressPage'))
+const FocusPage = lazy(() => import('./sessions/FocusPage'))
+const RemindersPage = lazy(() => import('./reminders/RemindersPage'))
+const IntelligencePage = lazy(() => import('./intelligence/IntelligencePage'))
+const SettingsPage = lazy(() => import('./settings/SettingsPage'))
+
+function LoadingPage() {
   return (
-    <section className="rounded-3xl border border-white/5 bg-[#17181e] p-8">
+    <div
+      role="status"
+      className="flex min-h-[60vh] flex-col items-center justify-center gap-4"
+    >
+      <div className="h-10 w-10 animate-spin rounded-full border-4 border-violet-500/20 border-t-violet-500" />
 
-      <h1 className="text-3xl font-bold">
-        {title}
-      </h1>
-
-      <p className="mt-3 text-zinc-400">
-        This feature is currently under development.
+      <p className="text-sm text-zinc-400">
+        Loading your workspace...
       </p>
-
-    </section>
+    </div>
   )
 }
 
 export default function App() {
   return (
     <BrowserRouter>
-<AuthProvider>
+      <AuthProvider>
+        <Suspense fallback={<LoadingPage />}>
+          <Routes>
 
-      <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+            <Route path="/login" element={<LoginPage />} />
 
-        <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+            <Route path="/register" element={<RegisterPage />} />
 
-          <Route index element={<DashboardPage />} />
+            <Route
+              element={
+                <ProtectedRoute>
+                  <AppLayout />
+                </ProtectedRoute>
+              }
+            >
 
-          <Route
-            path="goals"
-            element={<GoalsPage />}
-          />
+              <Route index element={<DashboardPage />} />
 
-          <Route
-            path="goals/new"
-            element={<GoalsPage />}
-          />
+              <Route path="goals" element={<GoalsPage />} />
 
-          <Route
-            path="routine"
-            element={<ComingSoon title="My Routine" />}
-          />
+              <Route path="goals/new" element={<GoalsPage />} />
 
-          <Route
-            path="packages"
-            element={<PackagesPage />}
-          />
+              <Route path="packages" element={<PackagesPage />} />
 
-          <Route
-            path="progress"
-            element={<ProgressPage />}
-          />
+              <Route path="progress" element={<ProgressPage />} />
 
-          <Route
-            path="insights"
-            element={<ComingSoon title="Personal Insights" />}
-          />
+              <Route path="focus" element={<FocusPage />} />
 
-          <Route
-            path="focus"
-            element={<FocusPage />}
-          />
+              <Route path="reminders" element={<RemindersPage />} />
 
-          <Route
-            path="reminders"
-            element={<RemindersPage />}
-          />
+              <Route
+                path="intelligence"
+                element={<IntelligencePage />}
+              />
 
-          <Route
-            path="intelligence"
-            element={<IntelligencePage />}
-          />
+              <Route path="settings" element={<SettingsPage />} />
 
-          <Route
-            path="settings"
-            element={<SettingsPage />}
-          />
+              <Route
+                path="routine"
+                element={<Navigate to="/goals" replace />}
+              />
 
-          <Route
-            path="*"
-            element={<ComingSoon title="Page Not Found" />}
-          />
+              <Route
+                path="insights"
+                element={<Navigate to="/intelligence" replace />}
+              />
 
-        </Route>
+              <Route
+                path="*"
+                element={<Navigate to="/" replace />}
+              />
 
-      </Routes>
+            </Route>
 
-    </AuthProvider>
-</BrowserRouter>
+          </Routes>
+        </Suspense>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
-
-
-
-
-
-
-
-

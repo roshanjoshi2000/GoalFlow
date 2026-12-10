@@ -1,4 +1,4 @@
-
+﻿
 import {
   Target,
   LayoutDashboard,
@@ -35,7 +35,7 @@ export default function Sidebar() {
 
         <div>
           <h1 className="text-2xl font-bold text-white">
-            goalflow<span className="text-violet-400">.</span>
+            sadhana<span className="text-violet-400">.</span>
           </h1>
           <p className="text-xs text-zinc-500">
             Your personal growth space
@@ -85,3 +85,4 @@ export default function Sidebar() {
     </aside>
   )
 }
+

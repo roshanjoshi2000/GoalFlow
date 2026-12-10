@@ -412,7 +412,7 @@ export default function PackagesPage() {
           Powered by modern technology.
         </p>
         <p className="mt-2 text-sm text-zinc-400">
-          GoalFlow is independently developed and inspired
+          Sadhana is independently developed and inspired
           by ISKCON's Sadhana Chart.
         </p>
       </div>
@@ -547,3 +547,4 @@ export default function PackagesPage() {
     </div>
   )
 }
+

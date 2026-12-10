@@ -262,7 +262,7 @@ export default function RemindersPage() {
 
       <div className="flex gap-3 rounded-2xl border border-white/5 bg-[#17181e] p-5 text-sm text-zinc-400">
         <CalendarDays size={22} className="shrink-0 text-violet-400" />
-        <p>Reminder alerts require GoalFlow to be running. Background delivery while the application is closed is not guaranteed.</p>
+        <p>Reminder alerts require Sadhana to be running. Background delivery while the application is closed is not guaranteed.</p>
       </div>
 
       {open && (
@@ -361,5 +361,6 @@ export default function RemindersPage() {
     </div>
   )
 }
+
 
 

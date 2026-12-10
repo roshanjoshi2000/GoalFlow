@@ -69,7 +69,7 @@ export default function BottomNavigation() {
                   Your workspace
                 </h2>
                 <p className="text-xs text-zinc-500">
-                  Explore more of GoalFlow
+                  Explore more of Sadhana
                 </p>
               </div>
 
@@ -155,3 +155,4 @@ export default function BottomNavigation() {
     </>
   )
 }
+

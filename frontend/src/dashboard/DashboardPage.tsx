@@ -5,7 +5,7 @@ import {
   Target,
   Clock,
   CheckCircle2,
-  Circle,
+
   Sparkles,
   Plus,
   RefreshCw,
@@ -419,16 +419,14 @@ export default function DashboardPage() {
                 </div>
               )}
 
-              <div className="space-y-4">
-                {visibleGoals.map(goal => (
-                  <article key={goal.goalId} className="rounded-2xl border border-white/5 bg-[#1c1d26] p-4">
+              <div className="space-y-1">
+                {[...visibleGoals].sort((a, b) => b.percentage - a.percentage).map(goal => (
+                  <article key={goal.goalId} className="border-b border-white/5 py-3 last:border-b-0">
                     <div className="flex items-center gap-3">
-                      <div className="rounded-xl bg-violet-500/10 p-3 text-violet-400">
-                        {goal.completed ? <CheckCircle2 size={22} /> : <Circle size={22} />}
-                      </div>
+                      
 
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-medium">{goal.title}</h3>
+                        <h3 className="text-base font-semibold">{goal.title}</h3>
                         <p className="mt-1 text-xs capitalize text-zinc-500">
                           {goal.category} · {goal.frequency}
                         </p>
@@ -450,7 +448,7 @@ export default function DashboardPage() {
                       </button>
                     </div>
 
-                    <div className="mt-4 flex justify-between text-xs">
+                    <div className="mt-2 flex justify-between text-xs">
                       <span className="text-zinc-400">
                         {goal.trackingType === 'completion'
                           ? goal.completed ? 'Completed' : 'Not completed'
@@ -461,7 +459,7 @@ export default function DashboardPage() {
                       </span>
                     </div>
 
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
                           goal.completed ? 'bg-emerald-400' : 'bg-violet-400'
@@ -597,7 +595,7 @@ export default function DashboardPage() {
                 <Sparkles size={22} />
               </div>
               <div>
-                <h2 className="font-semibold">Flow Intelligence</h2>
+                <h2 className="font-semibold">Sadhana Intelligence</h2>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-400">
                   {nextGoal
                     ? `Consider focusing on ${nextGoal.title} next. It is one of your highest-priority unfinished goals.`
@@ -637,4 +635,3 @@ export default function DashboardPage() {
     </div>
   )
 }
-

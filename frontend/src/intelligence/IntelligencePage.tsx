@@ -71,7 +71,7 @@ export default function IntelligencePage() {
           <p className="mb-2 text-xs font-semibold tracking-widest text-violet-400">
             UNDERSTAND YOURSELF BETTER
           </p>
-          <h1 className="text-3xl font-bold">Flow Intelligence</h1>
+          <h1 className="text-3xl font-bold">Sadhana Intelligence</h1>
           <p className="mt-2 text-zinc-400">
             Personalised insights for meaningful growth.
           </p>
@@ -301,3 +301,4 @@ export default function IntelligencePage() {
     </div>
   )
 }
+

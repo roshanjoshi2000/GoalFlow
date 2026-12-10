@@ -76,7 +76,7 @@ export default function AuthPage({
           <span className="gf-logo-icon">
             <Target size={28} />
           </span>
-          <span>goalflow<span className="gf-accent">.</span></span>
+          <span>sadhana<span className="gf-accent">.</span></span>
         </div>
 
         <div className="gf-brand-content">
@@ -269,7 +269,7 @@ export default function AuthPage({
           <p className="gf-switch">
             {isRegister
               ? 'Already have an account?'
-              : 'New to GoalFlow?'}
+              : 'New to Sadhana?'}
             {' '}
             <Link to={isRegister ? '/login' : '/register'}>
               {isRegister ? 'Sign in' : 'Create account'}
@@ -285,3 +285,4 @@ export default function AuthPage({
     </main>
   )
 }
+

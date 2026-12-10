@@ -177,7 +177,7 @@ export default function SettingsPage() {
         <h1 className="text-3xl font-bold">Settings</h1>
 
         <p className="mt-2 text-zinc-400">
-          Make GoalFlow work your way.
+          Make Sadhana work your way.
         </p>
       </header>
 
@@ -254,7 +254,7 @@ export default function SettingsPage() {
         <ReminderSoundSettings />
 
         <p className="px-1 text-xs leading-relaxed text-zinc-500">
-          Scheduled reminders require GoalFlow to remain running.
+          Scheduled reminders require Sadhana to remain running.
           Browser permissions and background restrictions may affect delivery.
         </p>
       </section>
@@ -358,7 +358,7 @@ export default function SettingsPage() {
 
           <div>
             <h2 className="text-2xl font-bold">
-              goalflow<span className="text-violet-400">.</span>
+              sadhana<span className="text-violet-400">.</span>
             </h2>
             <p className="text-xs text-zinc-500">Version 1.0.0</p>
           </div>
@@ -369,7 +369,7 @@ export default function SettingsPage() {
         </p>
 
         <p className="mt-3 leading-relaxed text-zinc-400">
-          GoalFlow is a personalised, offline-first progressive web
+          Sadhana is a personalised, offline-first progressive web
           application designed to support discipline, accountability
           and meaningful personal growth.
         </p>
@@ -382,7 +382,7 @@ export default function SettingsPage() {
           <p className="mt-2 text-sm leading-relaxed text-zinc-400">
             Inspired by ISKCON's Sadhana Chart and its principles
             of consistent practice, self-reflection and accountability.
-            GoalFlow is an independent application and is not officially
+            Sadhana is an independent application and is not officially
             affiliated with or endorsed by ISKCON.
           </p>
         </div>
@@ -403,4 +403,5 @@ export default function SettingsPage() {
     </div>
   )
 }
+
 

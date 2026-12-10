@@ -128,7 +128,7 @@ export default function Header() {
                 </p>
 
                 <p className="mt-2 truncate font-semibold text-white">
-                  {user?.fullName || 'GoalFlow User'}
+                  {user?.fullName || 'Sadhana User'}
                 </p>
 
                 <p className="mt-1 truncate text-xs text-zinc-400">
@@ -169,3 +169,4 @@ export default function Header() {
     </header>
   )
 }
+

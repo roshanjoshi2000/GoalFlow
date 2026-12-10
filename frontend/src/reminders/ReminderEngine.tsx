@@ -79,7 +79,7 @@ export default function ReminderEngine() {
           void playScheduledReminderSound().catch(console.warn)
 
           console.info(
-            'GoalFlow reminder triggered:',
+            'Sadhana reminder triggered:',
             reminder.title
           )
 
@@ -189,7 +189,7 @@ export default function ReminderEngine() {
 
             <div className="flex-1">
               <p className="text-xs font-semibold uppercase tracking-widest text-violet-400">
-                GoalFlow reminder
+                Sadhana reminder
               </p>
 
               <h3 className="mt-2 text-lg font-bold">
@@ -227,4 +227,5 @@ export default function ReminderEngine() {
     </div>
   )
 }
+
 

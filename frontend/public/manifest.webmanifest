@@ -1,7 +1,7 @@
 ﻿{
   "id": "/",
-  "name": "GoalFlow - Discipline, Accountability, Growth",
-  "short_name": "GoalFlow",
+  "name": "Sadhana - Discipline, Accountability, Growth",
+  "short_name": "Sadhana",
   "description": "An offline-first personalised goal and habit tracking application.",
   "start_url": "/",
   "scope": "/",
@@ -23,3 +23,4 @@
     }
   ]
 }
+
