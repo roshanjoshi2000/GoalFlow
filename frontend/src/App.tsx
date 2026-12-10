@@ -1,4 +1,5 @@
-﻿import IntelligencePage from './intelligence/IntelligencePage'
+﻿import SettingsPage from './settings/SettingsPage'
+import IntelligencePage from './intelligence/IntelligencePage'
 import RemindersPage from './reminders/RemindersPage'
 import FocusPage from './sessions/FocusPage'
 import ProgressPage from './progress/ProgressPage'
@@ -95,7 +96,7 @@ export default function App() {
 
           <Route
             path="settings"
-            element={<ComingSoon title="Settings" />}
+            element={<SettingsPage />}
           />
 
           <Route
@@ -111,6 +112,7 @@ export default function App() {
 </BrowserRouter>
   )
 }
+
 
 
 
