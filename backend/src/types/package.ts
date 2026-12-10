@@ -33,3 +33,12 @@ export interface AdoptedPackage {
   name: string
   goalsCreated: number
 }
+
+export interface PackageAdoptionInput {
+  id: string
+  startDate: string
+  goals: {
+    templateId: string
+    id: string
+  }[]
+}

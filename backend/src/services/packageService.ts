@@ -5,6 +5,7 @@ import type {
   PackageDetails,
   PackageGoal,
   AdoptedPackage,
+  PackageAdoptionInput,
 } from '../types/package'
 
 export class PackageError extends Error {
@@ -106,17 +107,17 @@ export async function getPackageById(
   }
 }
 
-// Adopt a package and create personalised goals
+// Adopt a package online or synchronise offline adoption
 export async function adoptPackage(
   userId: string,
-  packageId: string
+  packageId: string,
+  input?: PackageAdoptionInput
 ): Promise<AdoptedPackage> {
   const client = await pool.connect()
 
   try {
     await client.query('BEGIN')
 
-    // Serialise package adoption for this user
     const userResult = await client.query(
       `
       SELECT id
@@ -129,10 +130,7 @@ export async function adoptPackage(
     )
 
     if (!userResult.rows.length) {
-      throw new PackageError(
-        'User not found',
-        401
-      )
+      throw new PackageError('User not found', 401)
     }
 
     const templateResult = await client.query(
@@ -147,15 +145,66 @@ export async function adoptPackage(
     )
 
     if (!templateResult.rows.length) {
-      throw new PackageError(
-        'Package not found',
-        404
-      )
+      throw new PackageError('Package not found', 404)
     }
 
     const template = templateResult.rows[0]
 
-    // Prevent duplicate adoption
+    const templateGoals = await client.query(
+      `
+      SELECT g.*
+      FROM package_template_goals ptg
+      JOIN goal_templates g
+        ON g.id = ptg.goal_template_id
+      WHERE ptg.package_template_id = $1
+      ORDER BY ptg.display_order
+      `,
+      [packageId]
+    )
+
+    if (!templateGoals.rows.length) {
+      throw new PackageError(
+        'This package contains no goals',
+        400
+      )
+    }
+
+    if (input) {
+      const suppliedTemplates = new Set(
+        input.goals.map(goal => goal.templateId)
+      )
+
+      const suppliedIds = new Set(
+        input.goals.map(goal => goal.id)
+      )
+
+      if (
+        input.goals.length !== templateGoals.rows.length ||
+        suppliedTemplates.size !== input.goals.length ||
+        suppliedIds.size !== input.goals.length ||
+        templateGoals.rows.some(
+          goal => !suppliedTemplates.has(goal.id)
+        )
+      ) {
+        throw new PackageError(
+          'Invalid package goal mapping',
+          400
+        )
+      }
+
+      const dateResult = await client.query(
+        'SELECT $1::date <= CURRENT_DATE AS valid',
+        [input.startDate]
+      )
+
+      if (!dateResult.rows[0].valid) {
+        throw new PackageError(
+          'Package start date cannot be in the future',
+          400
+        )
+      }
+    }
+
     const existing = await client.query(
       `
       SELECT id
@@ -168,25 +217,63 @@ export async function adoptPackage(
     )
 
     if (existing.rows.length) {
+      const existingId = existing.rows[0].id
+
+      // Recognise a retry of the same offline operation
+      if (input && existingId === input.id) {
+        const savedGoals = await client.query(
+          `
+          SELECT id
+          FROM goals
+          WHERE user_id = $1
+            AND package_id = $2
+          `,
+          [userId, existingId]
+        )
+
+        const savedIds = new Set(
+          savedGoals.rows.map(goal => goal.id)
+        )
+
+        if (
+          input.goals.every(
+            goal => savedIds.has(goal.id)
+          )
+        ) {
+          await client.query('COMMIT')
+
+          return {
+            id: existingId,
+            templateId: packageId,
+            name: template.name,
+            goalsCreated: input.goals.length,
+          }
+        }
+      }
+
       throw new PackageError(
         'You have already adopted this package',
         409
       )
     }
 
-    // Create the user's personal package
     const packageResult = await client.query(
       `
       INSERT INTO user_packages (
+        id,
         user_id,
         template_id,
         name,
         description
       )
-      VALUES ($1, $2, $3, $4)
+      VALUES (
+        COALESCE($1::uuid, gen_random_uuid()),
+        $2, $3, $4, $5
+      )
       RETURNING id
       `,
       [
+        input?.id ?? null,
         userId,
         packageId,
         template.name,
@@ -194,58 +281,54 @@ export async function adoptPackage(
       ]
     )
 
-    const userPackageId =
-      packageResult.rows[0].id
+    const userPackageId = packageResult.rows[0].id
 
-    // Copy template goals into personalised goals
-    const goalsResult = await client.query(
-      `
-      INSERT INTO goals (
-        user_id,
-        package_id,
-        title,
-        description,
-        category,
-        tracking_type,
-        target,
-        unit,
-        frequency,
-        weight,
-        icon,
-        color
+    for (const goal of templateGoals.rows) {
+      const localGoal = input?.goals.find(
+        item => item.templateId === goal.id
       )
-      SELECT
-        $1,
-        $2,
-        g.title,
-        g.description,
-        g.category,
-        g.tracking_type,
-        g.target,
-        g.unit,
-        g.frequency,
-        g.weight,
-        g.icon,
-        $3
-      FROM package_template_goals ptg
-      JOIN goal_templates g
-        ON g.id = ptg.goal_template_id
-      WHERE ptg.package_template_id = $4
-      ORDER BY ptg.display_order
-      RETURNING id
-      `,
-      [
-        userId,
-        userPackageId,
-        template.color,
-        packageId,
-      ]
-    )
 
-    if (!goalsResult.rows.length) {
-      throw new PackageError(
-        'This package contains no goals',
-        400
+      await client.query(
+        `
+        INSERT INTO goals (
+          id,
+          user_id,
+          package_id,
+          title,
+          description,
+          category,
+          tracking_type,
+          target,
+          unit,
+          frequency,
+          weight,
+          icon,
+          color,
+          start_date
+        )
+        VALUES (
+          COALESCE($1::uuid, gen_random_uuid()),
+          $2, $3, $4, $5, $6, $7,
+          $8, $9, $10, $11, $12, $13,
+          COALESCE($14::date, CURRENT_DATE)
+        )
+        `,
+        [
+          localGoal?.id ?? null,
+          userId,
+          userPackageId,
+          goal.title,
+          goal.description,
+          goal.category,
+          goal.tracking_type,
+          goal.target,
+          goal.unit,
+          goal.frequency,
+          goal.weight,
+          goal.icon,
+          template.color,
+          input?.startDate ?? null,
+        ]
       )
     }
 
@@ -255,11 +338,24 @@ export async function adoptPackage(
       id: userPackageId,
       templateId: packageId,
       name: template.name,
-      goalsCreated: goalsResult.rows.length,
+      goalsCreated: templateGoals.rows.length,
     }
 
   } catch (error) {
     await client.query('ROLLBACK')
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === '23505'
+    ) {
+      throw new PackageError(
+        'Package or goal ID already exists',
+        409
+      )
+    }
+
     throw error
 
   } finally {

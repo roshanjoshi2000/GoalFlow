@@ -1,4 +1,5 @@
-﻿import { offlineDb } from './offlineDb'
+﻿import { adoptLocalPackage } from './offlinePackages'
+import { offlineDb } from './offlineDb'
 import { mutateLocalGoal } from './offlineGoals'
 
 import {
@@ -63,6 +64,10 @@ export async function offlineRequest<T>(
   const activityRequest =
     pathname === '/activities' ||
     pathname.startsWith('/activities/')
+
+  const packageRequest =
+    pathname === '/packages' ||
+    pathname.startsWith('/packages/')
 
   async function readCache(): Promise<T> {
     if (pathname === '/activities/summary') {
@@ -147,6 +152,17 @@ export async function offlineRequest<T>(
       ) as T
     }
 
+    const adoption = pathname.match(
+      /^\/packages\/([^/]+)\/adopt$/
+    )
+
+    if (method === 'POST' && adoption) {
+      return await adoptLocalPackage(
+        userId,
+        adoption[1]
+      ) as T
+    }
+
     throw new Error(
       'Connect to the internet to complete this operation.'
     )
@@ -159,7 +175,7 @@ export async function offlineRequest<T>(
 
   if (
     !navigator.onLine ||
-    (pending > 0 && (goalRequest || activityRequest))
+    (pending > 0 && (goalRequest || activityRequest || packageRequest))
   ) {
     return localOperation()
   }
@@ -222,11 +238,23 @@ export async function prepareOfflineData(
 ): Promise<void> {
   if (!navigator.onLine) return
 
-  await Promise.all([
+  const [, , library] = await Promise.all([
     offlineRequest(token, '/goals'),
     offlineRequest(token, '/activities'),
+    offlineRequest<{
+      success: boolean
+      packages: { id: string }[]
+    }>(token, '/packages'),
   ])
+
+  await Promise.all(
+    library.packages.map(item =>
+      offlineRequest(token, `/packages/${item.id}`)
+    )
+  )
 
   console.info('GoalFlow offline data prepared')
 }
+
+
 
